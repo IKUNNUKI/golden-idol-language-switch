@@ -1,5 +1,7 @@
 # Golden Idol Language Switch
 
+**English** | [简体中文](README.zh-CN.md)
+
 An unofficial mod for **The Rise of the Golden Idol** that switches the game
 between **English** and **Traditional Chinese (`zh_TW`)** at runtime.
 

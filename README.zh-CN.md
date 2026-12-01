@@ -1,5 +1,7 @@
 # Golden Idol 实时语言切换
 
+[English](README.md) | **简体中文**
+
 这是《The Rise of the Golden Idol》的非官方模组，用于在游戏运行期间切换
 **英语** 和 **繁体中文（`zh_TW`）**。
 
