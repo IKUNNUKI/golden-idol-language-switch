@@ -1,0 +1,34 @@
+name: Build mod package
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build PCK and release zip
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="0.0.0-ci"
+          fi
+          python scripts/package_release.py --version "${VERSION}" --output "dist/GoldenIdol-LanguageSwitch-${VERSION}.zip"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoldenIdol-LanguageSwitch
+          path: dist/GoldenIdol-LanguageSwitch-*.zip
