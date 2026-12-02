@@ -66,6 +66,8 @@ Before publishing a release:
 3. Launch the game and confirm the log contains `Loaded mod`.
 4. Switch languages in the main menu, a scenario, an open scroll puzzle, a
    portrait puzzle, and an open discovered window.
-5. Close and reopen a puzzle after switching; confirm the current language.
-6. Restart the game and confirm the selected language persists.
-7. Verify no original game files were modified.
+5. Right-drag the language button, restart the game, and confirm the position
+   is restored. Resize the window and confirm the button remains reachable.
+6. Close and reopen a puzzle after switching; confirm the current language.
+7. Restart the game and confirm the selected language persists.
+8. Verify no original game files were modified.

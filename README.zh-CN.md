@@ -14,6 +14,7 @@
 ## 功能
 
 - 右上角显示小型 `中文` / `EN` 按钮。
+- 按住鼠标右键可拖动按钮位置，松开后自动保存。
 - 按 `L` 键即可切换，不需要使用鼠标。
 - 模组的手动刷新只处理当前真正可见的核心游戏窗口。
 - 隐藏窗口只登记状态，展开时再按最新语言刷新。
@@ -57,7 +58,7 @@ Windows 和 Steam Proton 的具体路径见
 
 ```bash
 python scripts/build_pck.py
-python scripts/package_release.py --version 1.0.0
+python scripts/package_release.py --version 1.0.1
 ```
 
 输出：
@@ -65,7 +66,7 @@ python scripts/package_release.py --version 1.0.0
 ```text
 dist/
 ├── build/LanguageSwitch_Realtime.pck
-└── GoldenIdol-LanguageSwitch-v1.0.0.zip
+└── GoldenIdol-LanguageSwitch-v1.0.1.zip
 ```
 
 PCK 写入器固定生成 **PCK format 2 / Godot 4.3**。游戏本体无法读取新版

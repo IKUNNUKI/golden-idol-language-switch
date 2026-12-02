@@ -10,7 +10,7 @@ from pathlib import Path
 
 from build_pck import REPO_ROOT, build_pck
 
-DEFAULT_VERSION = "1.0.0"
+DEFAULT_VERSION = "1.0.1"
 FIXED_DATE_TIME = (2026, 12, 1, 0, 0, 0)
 MOD_FOLDER = "LanguageSwitch_Realtime"
 

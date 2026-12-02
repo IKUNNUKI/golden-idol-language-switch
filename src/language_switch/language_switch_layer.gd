@@ -4,24 +4,35 @@ const SETTINGS_SECTION: String = "general"
 const SETTINGS_KEY: String = "lang"
 const ENGLISH_LOCALE: String = "en"
 const TRADITIONAL_CHINESE_LOCALE: String = "zh_TW"
+const UI_CONFIG_PATH: String = "user://language_switch_ui.cfg"
+const UI_CONFIG_SECTION: String = "ui"
+const UI_CONFIG_KEY: String = "button_position"
 
 var _button: Button
+var _overlay: Control
 var _update_queued: bool = false
 var _full_refresh_queued: bool = false
+var _dragging: bool = false
+var _drag_offset: Vector2 = Vector2.ZERO
+var _custom_button_position: bool = false
+var _button_position_ratio: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
     layer = 100
     process_mode = Node.PROCESS_MODE_ALWAYS
+    set_process(false)
     _build_button()
     _update_button_text()
+    _restore_button_position()
+    get_viewport().size_changed.connect(_on_viewport_size_changed)
 
 
 func _build_button() -> void:
-    var overlay: Control = Control.new()
-    overlay.name = "LanguageSwitchOverlay"
-    overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    add_child(overlay)
+    _overlay = Control.new()
+    _overlay.name = "LanguageSwitchOverlay"
+    _overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    _overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(_overlay)
 
     _button = Button.new()
     _button.name = "LanguageSwitchButton"
@@ -38,11 +49,29 @@ func _build_button() -> void:
     _button.theme_type_variation = &"grey"
     _button.add_theme_font_size_override("font_size", 18)
     _button.pressed.connect(toggle_language)
-    overlay.add_child(_button)
+    _button.gui_input.connect(_on_button_gui_input)
+    _overlay.add_child(_button)
 
 
 func _input(event: InputEvent) -> void:
-    if not event is InputEventKey:
+    if event is InputEventMouseButton:
+        var mouse_button: InputEventMouseButton = event as InputEventMouseButton
+        if mouse_button.button_index == MOUSE_BUTTON_RIGHT:
+            if mouse_button.pressed and _button.get_global_rect().has_point(mouse_button.position):
+                _begin_drag(mouse_button.position)
+                get_viewport().set_input_as_handled()
+                return
+            if not mouse_button.pressed and _dragging:
+                _end_drag()
+                get_viewport().set_input_as_handled()
+                return
+
+    if event is InputEventMouseMotion and _dragging:
+        _drag_to((event as InputEventMouseMotion).position)
+        get_viewport().set_input_as_handled()
+        return
+
+    if _dragging or not event is InputEventKey:
         return
 
     var key_event: InputEventKey = event as InputEventKey
@@ -57,7 +86,149 @@ func _input(event: InputEvent) -> void:
     get_viewport().set_input_as_handled()
 
 
+func _on_button_gui_input(event: InputEvent) -> void:
+    if event is InputEventMouseButton:
+        var mouse_button: InputEventMouseButton = event as InputEventMouseButton
+        if mouse_button.button_index == MOUSE_BUTTON_RIGHT:
+            if mouse_button.pressed:
+                _begin_drag(_button.get_global_mouse_position())
+                _button.accept_event()
+            elif _dragging:
+                _end_drag()
+                _button.accept_event()
+        return
+
+    if event is InputEventMouseMotion and _dragging:
+        _drag_to(_button.get_global_mouse_position())
+        _button.accept_event()
+
+
+func _process(_delta: float) -> void:
+    if not _dragging:
+        return
+    if not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+        _end_drag()
+        return
+    _drag_to(get_viewport().get_mouse_position())
+
+
+func _begin_drag(mouse_position: Vector2) -> void:
+    if _dragging:
+        return
+    if not is_instance_valid(_button) or not is_instance_valid(_overlay):
+        return
+
+    _make_button_absolute()
+    var local_mouse: Vector2 = _overlay.get_global_transform().affine_inverse() * mouse_position
+    _drag_offset = local_mouse - _button.position
+    _dragging = true
+    _custom_button_position = true
+    _button.mouse_default_cursor_shape = Control.CURSOR_DRAG
+    set_process(true)
+
+
+func _drag_to(mouse_position: Vector2) -> void:
+    if not is_instance_valid(_button) or not is_instance_valid(_overlay):
+        return
+
+    var local_mouse: Vector2 = _overlay.get_global_transform().affine_inverse() * mouse_position
+    var max_position: Vector2 = _overlay.size - _button.size
+    max_position.x = maxf(max_position.x, 0.0)
+    max_position.y = maxf(max_position.y, 0.0)
+    _button.position = (local_mouse - _drag_offset).clamp(Vector2.ZERO, max_position)
+
+
+func _end_drag() -> void:
+    if not _dragging:
+        return
+
+    _dragging = false
+    set_process(false)
+    _custom_button_position = true
+    if is_instance_valid(_button):
+        _button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+    _save_button_position()
+
+
+func _make_button_absolute() -> void:
+    if not is_instance_valid(_button):
+        return
+    if (
+        is_zero_approx(_button.anchor_left)
+        and is_zero_approx(_button.anchor_top)
+        and is_zero_approx(_button.anchor_right)
+        and is_zero_approx(_button.anchor_bottom)
+    ):
+        return
+
+    var current_position: Vector2 = _button.position
+    var current_size: Vector2 = _button.size
+    _button.anchor_left = 0.0
+    _button.anchor_top = 0.0
+    _button.anchor_right = 0.0
+    _button.anchor_bottom = 0.0
+    _button.offset_left = current_position.x
+    _button.offset_top = current_position.y
+    _button.offset_right = current_position.x + current_size.x
+    _button.offset_bottom = current_position.y + current_size.y
+
+
+func _restore_button_position() -> void:
+    var config: ConfigFile = ConfigFile.new()
+    if config.load(UI_CONFIG_PATH) != OK:
+        return
+
+    var stored: Variant = config.get_value(UI_CONFIG_SECTION, UI_CONFIG_KEY, null)
+    if not stored is Vector2:
+        return
+
+    _button_position_ratio = (stored as Vector2).clamp(Vector2.ZERO, Vector2.ONE)
+    _custom_button_position = true
+    call_deferred("_apply_button_position_ratio")
+
+
+func _apply_button_position_ratio() -> void:
+    if not _custom_button_position or not is_instance_valid(_button) or not is_instance_valid(_overlay):
+        return
+
+    _make_button_absolute()
+    var max_position: Vector2 = _overlay.size - _button.size
+    max_position.x = maxf(max_position.x, 0.0)
+    max_position.y = maxf(max_position.y, 0.0)
+    _button.position = Vector2(
+        _button_position_ratio.x * max_position.x,
+        _button_position_ratio.y * max_position.y,
+    )
+
+
+func _save_button_position() -> void:
+    if not is_instance_valid(_button) or not is_instance_valid(_overlay):
+        return
+
+    var max_position: Vector2 = _overlay.size - _button.size
+    max_position.x = maxf(max_position.x, 0.0)
+    max_position.y = maxf(max_position.y, 0.0)
+    _button_position_ratio = Vector2(
+        0.0 if is_zero_approx(max_position.x) else _button.position.x / max_position.x,
+        0.0 if is_zero_approx(max_position.y) else _button.position.y / max_position.y,
+    ).clamp(Vector2.ZERO, Vector2.ONE)
+
+    var config: ConfigFile = ConfigFile.new()
+    config.set_value(UI_CONFIG_SECTION, UI_CONFIG_KEY, _button_position_ratio)
+    config.save(UI_CONFIG_PATH)
+
+
+func _on_viewport_size_changed() -> void:
+    if _custom_button_position:
+        _apply_button_position_ratio()
+
+
 func _notification(what: int) -> void:
+    if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+        if _dragging:
+            _end_drag()
+        return
+
     if what != NOTIFICATION_TRANSLATION_CHANGED:
         return
 
@@ -244,10 +415,10 @@ func _update_button_text() -> void:
     var locale: String = TranslationServer.get_locale().to_lower()
     if locale.begins_with("zh"):
         _button.text = "中文"
-        _button.tooltip_text = "目前：中文\n點擊或按 L 切換為 English"
+        _button.tooltip_text = "目前：中文\n點擊或按 L 切換為 English\n按住滑鼠右鍵可拖動位置"
     else:
         _button.text = "EN"
-        _button.tooltip_text = "Current: English\nClick or press L for 中文"
+        _button.tooltip_text = "Current: English\nClick or press L for 中文\nRight-drag to move"
 
 
 func toggle_language() -> void:

@@ -43,6 +43,7 @@ Steam library path if the game is installed elsewhere.
 
 - Click the small `中文` or `EN` button in the upper-right corner.
 - Or press `L`.
+- Right-drag the button to move it; the position is remembered.
 - The selected language is written through the game's normal settings path.
 - The mod does not replace or modify `game.pck`.
 

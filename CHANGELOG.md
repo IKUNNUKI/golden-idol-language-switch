@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 - 2026-12-02
+
+### Features
+
+- Right-drag the language button to reposition it.
+- Persist the button position in `user://language_switch_ui.cfg`.
+- Keep the position usable after resizing the game window.
+
 ## 1.0.0 - 2026-12-01
 
 Initial public release.

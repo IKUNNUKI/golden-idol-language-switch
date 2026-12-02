@@ -15,6 +15,7 @@ reset the current puzzle.
 ## Features
 
 - Small `中文` / `EN` button in the top-right corner.
+- Right-drag the button to reposition it; the position is saved between runs.
 - Press `L` to toggle the language without using the mouse.
 - The mod's manual refresh pass touches only core game windows that are
   currently visible.
@@ -61,7 +62,7 @@ Requirements: Python 3.9 or newer. Godot is not required to build the PCK.
 
 ```bash
 python scripts/build_pck.py
-python scripts/package_release.py --version 1.0.0
+python scripts/package_release.py --version 1.0.1
 ```
 
 Outputs:
@@ -69,7 +70,7 @@ Outputs:
 ```text
 dist/
 ├── build/LanguageSwitch_Realtime.pck
-└── GoldenIdol-LanguageSwitch-v1.0.0.zip
+└── GoldenIdol-LanguageSwitch-v1.0.1.zip
 ```
 
 The PCK writer targets **PCK format 2 / Godot 4.3** because the shipped game

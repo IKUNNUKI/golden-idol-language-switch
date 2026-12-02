@@ -203,6 +203,19 @@ the relative reduction is the relevant result.
 The remaining cost is mainly the visible puzzle rebuild and font layout, not the
 hidden windows.
 
+## Button positioning
+
+The overlay button can be moved with a right-mouse drag. The button normally
+uses right-anchored offsets, so the first drag converts it to absolute
+coordinates inside the full-screen overlay. While dragging, the position is
+clamped to the viewport and a short `_process` poll tracks the right mouse
+button, which keeps dragging reliable even when the cursor leaves the button.
+
+The release position is stored as a normalized `Vector2` in
+`user://language_switch_ui.cfg`. On startup it is restored and re-expanded
+against the current viewport, so the button remains reachable after a window
+resize. Left-click toggling and the `L` shortcut are unchanged.
+
 ## PCK compatibility
 
 The game ships with Godot 4.3. PCK files produced by Godot 4.4+ use pack format
