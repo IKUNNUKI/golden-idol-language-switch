@@ -22,6 +22,8 @@ reset the current puzzle.
 - Hidden windows are marked as pending and refreshed when they are opened.
 - Preserves filled phrases, slot IDs, slot order semantics, and puzzle state.
 - Rebuilds English/Chinese scroll layouts from the game's own translation keys.
+- Supports base-game and DLC scroll puzzles; dragged phrases remain usable after
+  switching.
 - Avoids the large frame hitch caused by rebuilding every hidden puzzle.
 
 ## Compatibility
@@ -62,7 +64,7 @@ Requirements: Python 3.9 or newer. Godot is not required to build the PCK.
 
 ```bash
 python scripts/build_pck.py
-python scripts/package_release.py --version 1.0.1
+python scripts/package_release.py --version 1.0.2
 ```
 
 Outputs:
@@ -70,7 +72,7 @@ Outputs:
 ```text
 dist/
 ├── build/LanguageSwitch_Realtime.pck
-└── GoldenIdol-LanguageSwitch-v1.0.1.zip
+└── GoldenIdol-LanguageSwitch-v1.0.2.zip
 ```
 
 The PCK writer targets **PCK format 2 / Godot 4.3** because the shipped game

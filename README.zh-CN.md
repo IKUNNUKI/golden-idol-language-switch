@@ -20,6 +20,7 @@
 - 隐藏窗口只登记状态，展开时再按最新语言刷新。
 - 保留已填词条、空位 ID、空位顺序语义和谜题状态。
 - 直接使用游戏自带翻译 key 重建中英文卷轴排版。
+- 支持本体与 DLC 卷轴谜题，切换后词条仍可正常拖入空位。
 - 避免隐藏谜题全部重建造成的明显卡顿。
 
 ## 兼容性
@@ -58,7 +59,7 @@ Windows 和 Steam Proton 的具体路径见
 
 ```bash
 python scripts/build_pck.py
-python scripts/package_release.py --version 1.0.1
+python scripts/package_release.py --version 1.0.2
 ```
 
 输出：
@@ -66,7 +67,7 @@ python scripts/package_release.py --version 1.0.1
 ```text
 dist/
 ├── build/LanguageSwitch_Realtime.pck
-└── GoldenIdol-LanguageSwitch-v1.0.1.zip
+└── GoldenIdol-LanguageSwitch-v1.0.2.zip
 ```
 
 PCK 写入器固定生成 **PCK format 2 / Godot 4.3**。游戏本体无法读取新版

@@ -254,6 +254,16 @@ func _refresh_language() -> void :
         if child is PuzzleComponent:
             (child as PuzzleComponent).integrate()
 
+    # Reused slots left the tree during the rebuild. DropReceiver unregisters
+    # itself in _exit_tree, but _ready (which registers it) is not called again,
+    # so re-register every slot receiver with the drag manager.
+    for slot_variant: Variant in _phrase_slot_map.values():
+        var receiver: DropReceiver = (slot_variant as PhraseSlot).drop_receiver
+        if receiver == null:
+            continue
+        DragAndDropManager.unregister_drop_receiver(receiver.get_instance_id())
+        DragAndDropManager.register_as_drop_receiver(receiver, receiver.drop_radius)
+
     for segment: Control in _segments:
         if puzzle_meta.segmentation_mode == PuzzleMeta.SegmentationMode.NONE:
             segment.obscured = false

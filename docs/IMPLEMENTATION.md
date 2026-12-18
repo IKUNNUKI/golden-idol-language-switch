@@ -132,6 +132,18 @@ After the new token stream creates the new order:
 No item is restored by visual position, so English and Chinese word-order
 differences do not swap names or objects.
 
+### Re-registering drop receivers
+
+Reusing a slot requires detaching it from the old segment. Removing a node from
+the tree calls `_exit_tree()` on its descendants, and `DropReceiver` unregisters
+itself there. Godot does not call `_ready()` again when the slot is added to the
+new segment, so the slot still looked correct (including its color and accepted
+tags) but was invisible to drag-and-drop hit testing.
+
+After every rebuild, all current slot receivers are therefore removed from and
+registered again with `DragAndDropManager`. Newly created slots and reused slots
+end up with exactly one registration each.
+
 ### Automatic retranslation is disabled inside ScrollText
 
 The reconstructed labels already contain translated text. Leaving Godot's

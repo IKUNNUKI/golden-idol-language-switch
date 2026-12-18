@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2 - 2026-12-18
+
+### Fixes
+
+- Restore phrase dragging after a language switch, including in DLC puzzles.
+  Reused scroll slots leave the scene tree during the rebuild, which caused
+  their `DropReceiver` nodes to unregister; they are now re-registered with the
+  drag manager before the rebuilt puzzle is shown.
+
 ## 1.0.1 - 2026-12-02
 
 ### Features

@@ -47,7 +47,19 @@ components.
 - Confirm the decorative phrase text changes (`汽车` to `car`) and the
   `DiscoveredLabel` changes (`已发现！` to `discovered!`).
 
-### 5. Performance
+### 5. DLC drag-and-drop
+
+- Load an unsolved DLC scroll puzzle (`legacy_dlc/bunker` was used during
+  development) with empty slots.
+- Switch from Chinese to English.
+- Confirm every scroll slot still appears in `DragAndDropManager`'s receiver
+  list with no duplicates.
+- Start a drag from an inventory phrase whose color matches an empty slot and
+  release over that slot.
+- Confirm the phrase is accepted and the slot's `slotted_id` matches the
+  dragged phrase ID.
+
+### 6. Performance
 
 A temporary benchmark instantiated six `ScrollText` puzzles with eight slots
 each, one visible and five hidden. It measured wall-clock time from
