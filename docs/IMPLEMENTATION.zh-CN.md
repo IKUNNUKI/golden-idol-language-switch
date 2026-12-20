@@ -25,8 +25,25 @@
 mod.pck
 ├── language_switch/mod_entry.gd
 ├── language_switch/language_switch_layer.gd
-└── shared/ui/...（被替换的游戏脚本）
+├── language_switch/overrides/*.gd    # 修改后的游戏脚本
+└── shared/ui/.../*.gd.remap          # 把原游戏路径重定向到上面的覆盖脚本
 ```
+
+## Steam 官方版兼容
+
+Steam 官方版是正常的 Godot 导出包：脚本全部编译为 `.gdc` 二进制，原 `.gd`
+路径只剩一个指向 `.gdc` 的 `.gd.remap`。因此只放同路径明文 `.gd` 的做法在
+官方版上会被忽略，在保留明文脚本的离线/源码构建上却正常。
+
+构建脚本现在把覆盖实现放在 `res://language_switch/overrides/` 下，并为每个
+被覆盖的游戏脚本路径生成一个 `.gd.remap`，重定向到对应覆盖脚本。模组 PCK 在
+本体包之后挂载，所以模组的 remap 会替换游戏自带的 remap。
+
+其中 `thinking_ui.gd`、`thinking_ui_card.gd`、`progress_indicator.gd` 会被比
+`ModManager` 更早的 autoload 引用，模组 PCK 挂载前引擎已经缓存了原脚本，改
+remap 来不及。因此语言层在遍历时还会识别仍运行基础脚本的这些节点，直接刷新
+其标签（`update_progress_visually()`、库存标签、卡片标题）。`ScrollText` 和
+`puzzle_state_indicator.gd` 在模组挂载后才加载，走 remap 覆盖。
 
 ```mermaid
 flowchart TD

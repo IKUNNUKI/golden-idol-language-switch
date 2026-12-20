@@ -10,7 +10,10 @@ different game version should state the tested build explicitly.
 
 ## Before changing an overridden script
 
-Files under `src/shared/ui/` are based on game scripts. When updating one:
+Files under `src/language_switch/overrides/` are based on game scripts.
+`scripts/build_pck.py` maps each original game script path to its override with a
+`.gd.remap` entry, which is required for the Steam official build. When
+updating one:
 
 1. Keep the original script's behavior intact.
 2. Mark mod-specific additions with a short comment explaining why they exist.

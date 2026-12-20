@@ -21,8 +21,31 @@ The mod therefore works as a resource overlay plus a small runtime layer.
 mod.pck
 ├── language_switch/mod_entry.gd
 ├── language_switch/language_switch_layer.gd
-└── shared/ui/... (overrides for selected game scripts)
+├── language_switch/overrides/*.gd    # modified game scripts
+└── shared/ui/.../*.gd.remap          # redirect original paths to the overrides
 ```
+
+## Official Steam build compatibility
+
+The Steam build is a normal Godot export: every script is compiled to a `.gdc`
+binary-tokens file and the original `.gd` path exists only as a `.gd.remap`
+file that points to the `.gdc`. A mod that ships a loose `.gd` at the original
+path is therefore ignored on the official build, even though it works on
+source-based/offline builds that keep plain `.gd` files.
+
+The build script handles this by keeping the modified scripts under
+`res://language_switch/overrides/` and generating a `.gd.remap` for every
+overridden game script path, pointing at the override. The PCK loader mounts
+the mod after the base pack, so the mod's remap replaces the game's remap.
+
+Three UI scripts (`thinking_ui.gd`, `thinking_ui_card.gd`, and
+`progress_indicator.gd`) are referenced by autoloads that run before
+`ModManager` mounts mod PCKs, so the engine has already cached the original
+scripts by the time the remap could take effect. The refresh layer therefore
+also recognizes nodes still running those base scripts and refreshes their
+labels directly (`update_progress_visually()`, the inventory label, and card
+titles). All other overridden scripts, including `ScrollText` and
+`puzzle_state_indicator.gd`, are loaded after mods mount and use the remap.
 
 ## Runtime architecture
 
@@ -74,8 +97,10 @@ and never updates them.
 
 ## ScrollText rebuild pipeline
 
-The overridden `shared/ui/scroll_text/scroll_text.gd` keeps the source key and
-adds a language lifecycle.
+The overridden `scroll_text.gd` (shipped as
+`language_switch/overrides/scroll_text.gd` and remapped from
+`shared/ui/scroll_text/scroll_text.gd`) keeps the source key and adds a
+language lifecycle.
 
 ### Source retention
 

@@ -29,6 +29,8 @@ reset the current puzzle.
 ## Compatibility
 
 - Game: **The Rise of the Golden Idol 1.0.2**, Godot 4.3 build.
+- Supports the **Steam official build** (compiled `.gdc` scripts with `.gd.remap`)
+  as well as source-based/offline builds with plain `.gd` scripts.
 - Tested on Windows. The Steam/Proton user-data layout is documented in
   [`docs/INSTALL.md`](docs/INSTALL.md).
 - Supported language pair: English and Traditional Chinese (`zh_TW`).
@@ -64,7 +66,7 @@ Requirements: Python 3.9 or newer. Godot is not required to build the PCK.
 
 ```bash
 python scripts/build_pck.py
-python scripts/package_release.py --version 1.0.2
+python scripts/package_release.py --version 1.1.0
 ```
 
 Outputs:
@@ -72,7 +74,7 @@ Outputs:
 ```text
 dist/
 ├── build/LanguageSwitch_Realtime.pck
-└── GoldenIdol-LanguageSwitch-v1.0.2.zip
+└── GoldenIdol-LanguageSwitch-v1.1.0.zip
 ```
 
 The PCK writer targets **PCK format 2 / Godot 4.3** because the shipped game
@@ -82,15 +84,15 @@ cannot load PCK format 4 produced by newer Godot versions.
 
 ```text
 src/
-├── language_switch/
-│   ├── mod_entry.gd              # mod loader entry point
-│   └── language_switch_layer.gd  # overlay button and window-level refresh
-└── shared/ui/
-    ├── scroll_text/scroll_text.gd
-    ├── thinking_ui/thinking_ui.gd
-    ├── thinking_ui/thinking_ui_card/thinking_ui_card.gd
-    ├── puzzle_status_indicator/puzzle_state_indicator.gd
-    └── progress_indicator/progress_indicator.gd
+└── language_switch/
+    ├── mod_entry.gd              # mod loader entry point
+    ├── language_switch_layer.gd  # overlay button and window-level refresh
+    └── overrides/                # modified game scripts, remapped in the PCK
+        ├── scroll_text.gd
+        ├── thinking_ui.gd
+        ├── thinking_ui_card.gd
+        ├── puzzle_state_indicator.gd
+        └── progress_indicator.gd
 scripts/
 ├── build_pck.py                  # Godot 4.3-compatible PCK writer
 └── package_release.py            # installable release zip
@@ -127,6 +129,6 @@ documented in [`docs/TESTING.md`](docs/TESTING.md).
 The mod-specific code, documentation, and build scripts are licensed under the
 MIT License. See [`LICENSE`](LICENSE).
 
-Some files under `src/shared/ui/` are modified versions of scripts from the
-game, required for interoperability. Their original rights remain with the
+Some files under `src/language_switch/overrides/` are modified versions of
+scripts from the game, required for interoperability. Their original rights remain with the
 game's authors. See [`NOTICE.md`](NOTICE.md) before redistributing.

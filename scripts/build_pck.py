@@ -22,6 +22,18 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE = REPO_ROOT / "src"
 DEFAULT_OUTPUT = REPO_ROOT / "dist" / "build" / "LanguageSwitch_Realtime.pck"
 
+# Official Steam builds ship scripts compiled to .gdc with a "<path>.gd.remap"
+# redirect. A loose .gd at the original path is ignored in that case, so each
+# override lives in the mod's own namespace and is wired in by overriding the
+# remap file. The same PCK also works for source-based/offline builds.
+SCRIPT_REMAPS: dict[str, str] = {
+    "shared/ui/scroll_text/scroll_text.gd": "language_switch/overrides/scroll_text.gd",
+    "shared/ui/thinking_ui/thinking_ui.gd": "language_switch/overrides/thinking_ui.gd",
+    "shared/ui/thinking_ui/thinking_ui_card/thinking_ui_card.gd": "language_switch/overrides/thinking_ui_card.gd",
+    "shared/ui/puzzle_status_indicator/puzzle_state_indicator.gd": "language_switch/overrides/puzzle_state_indicator.gd",
+    "shared/ui/progress_indicator/progress_indicator.gd": "language_switch/overrides/progress_indicator.gd",
+}
+
 PCK_FORMAT_VERSION = 2
 ENGINE_VERSION = (4, 3, 0)
 HEADER_SIZE = 100
@@ -37,15 +49,21 @@ def collect_files(source: Path) -> list[tuple[str, bytes]]:
     if not source.is_dir():
         raise SystemExit(f"Source directory does not exist: {source}")
 
-    files: list[tuple[str, bytes]] = []
-    for path in sorted(source.rglob("*.gd")):
+    files: dict[str, bytes] = {}
+    for path in sorted(source.rglob("*")):
         if path.is_file():
             relative = path.relative_to(source).as_posix()
-            files.append((relative, path.read_bytes()))
+            files[relative] = path.read_bytes()
+
+    for original_path, override_path in SCRIPT_REMAPS.items():
+        if override_path not in files:
+            raise SystemExit(f"Missing override script for remap: {override_path}")
+        remap = f'[remap]\n\npath="res://{override_path}"\n'.encode("utf-8")
+        files[original_path + ".remap"] = remap
 
     if not files:
-        raise SystemExit(f"No .gd files found under: {source}")
-    return files
+        raise SystemExit(f"No files found under: {source}")
+    return [(relative, files[relative]) for relative in sorted(files)]
 
 
 def build_pck(source: Path, output: Path) -> None:

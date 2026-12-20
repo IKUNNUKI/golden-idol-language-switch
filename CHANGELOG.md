@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 - 2026-12-20
+
+### Fixes
+
+- Make the script overrides work on the **Steam official build**, where
+  scripts are exported as compiled `.gdc` files with `.gd.remap` redirects.
+  Override implementations now live under `src/language_switch/overrides/`
+  and the PCK ships both the remap files and the mod-namespaced scripts.
+- Refresh cached text on the three UI scripts that the game's own autoloads
+  load before mods are mounted, by handling their nodes directly in the
+  runtime refresh layer instead of relying only on the script override.
+- Verified English/Chinese paragraphs, filled slots, and restored drag
+  receivers on both the Steam official build and the source-based offline
+  build.
+
 ## 1.0.2 - 2026-12-18
 
 ### Fixes

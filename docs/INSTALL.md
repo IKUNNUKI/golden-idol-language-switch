@@ -1,5 +1,9 @@
 # Installation
 
+> Version 1.1.0 supports both the Steam official build (scripts compiled to
+> `.gdc` with `.gd.remap` redirects) and source-based/offline builds with plain
+> `.gd` scripts.
+
 ## Windows
 
 1. Close the game.

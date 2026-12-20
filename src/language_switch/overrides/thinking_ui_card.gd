@@ -1,4 +1,3 @@
-class_name ThinkingUICard
 extends Button
 
 signal window_dragging_started(window: ThinkingWindow)

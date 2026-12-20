@@ -59,7 +59,21 @@ components.
 - Confirm the phrase is accepted and the slot's `slotted_id` matches the
   dragged phrase ID.
 
-### 6. Performance
+### 6. Steam official build compatibility
+
+The same PCK must work on the Steam export, where game scripts are compiled to
+`.gdc` and reached through `.gd.remap` files.
+
+- Confirm the PCK contains `res://shared/ui/.../*.gd.remap` entries pointing to
+  `res://language_switch/overrides/...gd`.
+- Run the scroll test on the Steam build: the `ScrollText` node must report
+  `language_switch_managed` and switching must rebuild the paragraph text as
+  well as the phrases.
+- Confirm `progress_indicator.gd`, `thinking_ui.gd`, and `thinking_ui_card.gd`
+  nodes still refresh through the layer's direct base-script fallback even
+  though the engine cached those scripts before mods loaded.
+
+### 7. Performance
 
 A temporary benchmark instantiated six `ScrollText` puzzles with eight slots
 each, one visible and five hidden. It measured wall-clock time from
@@ -74,7 +88,8 @@ relative, not as a guaranteed frame budget.
 Before publishing a release:
 
 1. Build the PCK with `python scripts/build_pck.py`.
-2. Install it into a clean mods folder.
+2. Install it into a clean mods folder and test on both the Steam official
+   build and a source-based/offline build if available.
 3. Launch the game and confirm the log contains `Loaded mod`.
 4. Switch languages in the main menu, a scenario, an open scroll puzzle, a
    portrait puzzle, and an open discovered window.

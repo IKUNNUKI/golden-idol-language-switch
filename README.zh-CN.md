@@ -26,6 +26,8 @@
 ## 兼容性
 
 - 游戏：**The Rise of the Golden Idol 1.0.2**，Godot 4.3 构建。
+- 同时支持 **Steam 官方版**（编译为 `.gdc` 并带 `.gd.remap`）和源码/离线版
+  （明文 `.gd`）构建。
 - 已在 Windows 上测试；Steam Proton 路径见
   [`docs/INSTALL.md`](docs/INSTALL.md)。
 - 支持语言：英语、繁体中文（`zh_TW`）。
@@ -59,7 +61,7 @@ Windows 和 Steam Proton 的具体路径见
 
 ```bash
 python scripts/build_pck.py
-python scripts/package_release.py --version 1.0.2
+python scripts/package_release.py --version 1.1.0
 ```
 
 输出：
@@ -67,7 +69,7 @@ python scripts/package_release.py --version 1.0.2
 ```text
 dist/
 ├── build/LanguageSwitch_Realtime.pck
-└── GoldenIdol-LanguageSwitch-v1.0.2.zip
+└── GoldenIdol-LanguageSwitch-v1.1.0.zip
 ```
 
 PCK 写入器固定生成 **PCK format 2 / Godot 4.3**。游戏本体无法读取新版
@@ -94,5 +96,5 @@ Godot 生成的 PCK format 4。
 
 模组自有代码、文档和构建脚本使用 MIT License，见 [`LICENSE`](LICENSE)。
 
-`src/shared/ui/` 下部分文件是对游戏脚本的修改版本，用于实现互操作；其原始
+`src/language_switch/overrides/` 下部分文件是对游戏脚本的修改版本，用于实现互操作；其原始
 权利归游戏作者所有。再分发前请阅读 [`NOTICE.md`](NOTICE.md)。

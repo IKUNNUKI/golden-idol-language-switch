@@ -8,6 +8,13 @@ const UI_CONFIG_PATH: String = "user://language_switch_ui.cfg"
 const UI_CONFIG_SECTION: String = "ui"
 const UI_CONFIG_KEY: String = "button_position"
 
+# On official builds these three scripts are loaded by the game's own
+# autoloads before the mod manager mounts the PCK, so the base script stays
+# cached even if the remap is replaced. Refresh the nodes directly instead.
+const BASE_THINKING_UI_SCRIPT: String = "res://shared/ui/thinking_ui/thinking_ui.gd"
+const BASE_THINKING_UI_CARD_SCRIPT: String = "res://shared/ui/thinking_ui/thinking_ui_card/thinking_ui_card.gd"
+const BASE_PROGRESS_INDICATOR_SCRIPT: String = "res://shared/ui/progress_indicator/progress_indicator.gd"
+
 var _button: Button
 var _overlay: Control
 var _update_queued: bool = false
@@ -289,6 +296,9 @@ func _refresh_refreshable_node(node: Node) -> bool:
         node.call("_refresh_translation")
         return true
 
+    if _refresh_base_cached_ui(node):
+        return true
+
     if node is Phrase:
         var phrase: Phrase = node as Phrase
         if phrase.is_node_ready() and phrase.id > 0:
@@ -318,6 +328,58 @@ func _refresh_refreshable_node(node: Node) -> bool:
         return true
 
     return false
+
+
+func _refresh_base_cached_ui(node: Node) -> bool:
+    var script: Script = node.get_script() as Script
+    if script == null:
+        return false
+
+    var script_path: String = script.resource_path
+    if script_path == BASE_THINKING_UI_CARD_SCRIPT:
+        _refresh_thinking_card_node(node)
+        return true
+
+    if script_path == BASE_PROGRESS_INDICATOR_SCRIPT:
+        if node.has_method("update_progress_visually"):
+            node.call("update_progress_visually")
+        return true
+
+    if script_path == BASE_THINKING_UI_SCRIPT:
+        node.set("LABEL_PHRASES", tr("INVENTORY_BUTTON_LABEL"))
+        var cards: Variant = node.get("_cards")
+        if cards is Array:
+            for card: Variant in cards:
+                if card is Node:
+                    _refresh_thinking_card_node(card as Node)
+        return true
+
+    return false
+
+
+func _refresh_thinking_card_node(card: Node) -> void:
+    if not is_instance_valid(card) or not card.is_node_ready():
+        return
+    if card.get("_locked") == true:
+        return
+
+    if card.has_method("refresh_translation"):
+        card.call("refresh_translation")
+        return
+
+    var puzzle_label: Variant = card.get("puzzle_label")
+    if not puzzle_label is Label:
+        return
+
+    var puzzles: Variant = card.get("puzzles")
+    if puzzles is Array and len(puzzles) > 0:
+        var card_label: Variant = card.get("label")
+        if card_label is String:
+            (puzzle_label as Label).text = card_label
+    else:
+        var translated: String = tr("INVENTORY_BUTTON_LABEL")
+        card.set("label", translated)
+        (puzzle_label as Label).text = translated
 
 
 func _watch_hidden_window(window: CanvasItem) -> void:
